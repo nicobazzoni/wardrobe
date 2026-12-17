@@ -14,26 +14,8 @@ function lockSaving(locked) {
 }
 const deviceFragment = /^#wardrobe=([A-Za-z0-9_-]{20,128})\.([a-f0-9]{64})$/;
 
-function offerDeviceLink() {
-  const panel = $('#join-device');
-  panel.hidden = false;
-  panel.onsubmit = event => {
-    event.preventDefault();
-    const field = $('#join-url');
-    const fragment = field.value.trim().split('#').pop();
-    const hash = '#' + fragment;
-    if (!deviceFragment.test(hash)) {
-      $('#join-message').textContent = 'Copy the entire link using Device link on your connected computer.';
-      return;
-    }
-    field.value = '';
-    history.replaceState(null, '', location.pathname + location.search + hash);
-    location.reload();
-  };
-}
-
 function showLinkError() {
-  offerDeviceLink();
+  $('#join-device').hidden = false;
   statusLabel.textContent = 'Link unavailable · Request a new device link';
   $('#items').textContent = 'Open the latest device link from the original wardrobe.';
 }
@@ -261,8 +243,8 @@ async function connectWardrobe(){
     setupDeviceLink(db, store, workspaceId);
   }
   if (!shared && !garments.length && !savedLooks.length) {
-    statusLabel.textContent = 'Connected · Empty wardrobe';
-    offerDeviceLink();
+    statusLabel.textContent = 'New browser';
+    $('#join-device').hidden = false;
   }
 
   let failed=0;

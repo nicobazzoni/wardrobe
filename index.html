@@ -16,14 +16,13 @@
 </dialog>
 <main><header class="topbar"><span>Wardrobe workspace <span class="slash">/</span> <strong id="breadcrumb">Inventory</strong></span><button type="button" class="text-button" id="device-link" hidden>Device link</button>
 <span class="demo-tag" id="sync-status" role="status">Connecting…</span></header>
-<form id="join-device" hidden>
-  <strong>Looking for your shared wardrobe?</strong>
-  <p>On the computer showing your clothes, select <b>Device link</b>. Scan the code with your phone or paste the full link here.</p>
-  <label for="join-url">Private device link</label>
-  <input type="password" id="join-url" required autocomplete="off" placeholder="Paste the full link">
-  <button class="button primary">Connect wardrobe</button>
-  <span id="join-message" role="status"></span>
-</form>
+<section id="join-device" hidden>
+  <strong>This browser isn’t connected to your shared wardrobe yet.</strong>
+  <p>On the computer showing your clothes, choose <b>Device link</b>.</p>
+  <p><b>Phone</b> · Scan the QR code with your camera and open the link.</p>
+  <p><b>Computer</b> · Choose <b>Copy link</b> and open it in this browser’s address bar.</p>
+  <small>No sign-in needed. This browser will remember your wardrobe until its site data is cleared.</small>
+</section>
 <section class="page-title"><div><div class="eyebrow">STUDIO WARDROBE</div><h1 id="page-heading">Inventory</h1><p id="page-description">Search the wardrobe and select pieces to build a look.</p></div><button class="button primary" id="add-item">＋ Add clothing</button></section>
 <div id="builder-view"><section class="talentbar"><div class="talent-portrait">–</div><div><label for="talent">STYLING FOR</label><input id="talent" list="people" maxlength="80" placeholder="Find or enter a name"><datalist id="people"></datalist></div><span class="talent-divider"></span><div class="talent-meta"><strong id="talent-show">Choose talent</strong><span>Talent wardrobe</span></div><div class="talent-tip"><button class="text-button" id="person-looks">Saved looks</button><button class="text-button" id="personal">Show this wardrobe</button></div></section>
 <div class="workgrid"><section class="closet"><div class="search-row">
