@@ -107,7 +107,7 @@ function board() {
   const count = selectedInventory().length;
   document.querySelectorAll('.delete-selected').forEach(button => {
     button.hidden = !count;
-    button.textContent = 'Delete selected (' + count + ')';
+    button.textContent = 'Move to Trash (' + count + ')';
   });
   $('#jump').textContent = 'View board · ' + pieces.length;
   $('#jump').hidden = !pieces.length;
@@ -122,7 +122,7 @@ function board() {
       style="${pieceStyle(layoutPiece(piece))}" tabindex="0" role="group"
       aria-label="${esc(item.name)}. Use arrow keys to move.">
       <img src="${art(item)}" alt="${esc(item.name)}">
-      <button class="remove-piece" data-remove="${esc(piece.id)}" aria-label="Remove ${esc(item.name)}">×</button>
+      <button class="remove-piece" data-remove="${esc(piece.id)}" title="Remove from board" aria-label="Remove ${esc(item.name)} from board">×</button>
     </div>`;
   }).join('');
   $('#size-piece').replaceChildren(...options);
