@@ -29,7 +29,7 @@ function renderTalent(){
       <div><h2>${esc(name)}</h2><small>${esc([...locations].join(' · ')||'No location recorded')}</small></div></div>
       <p>${count} ${count===1?'piece':'pieces'} &nbsp; · &nbsp; <button class="look-link" data-looks="${esc(name)}">${outfits.length} saved ${outfits.length===1?'look':'looks'} →</button></p>
       ${outfits.length?`<div class="look-previews">${outfits.slice(0,3).map(look=>`<button data-open-look="${esc(look.id)}">
-        <span class="preview-art">${look.pieces.map(p=>items.find(i=>i.id===p.id)).filter(Boolean).slice(0,3).map(i=>`<img src="${art(i)}" alt="">`).join('')}</span>
+        <span class="preview-art">${lookPreview(look)}</span>
         <span>${esc(look.name)}<small>${esc(dateText(look.date))}</small></span><span>→</span></button>`).join('')}</div>`:''}
       ${profile?`<button class="text-button profile-edit" data-profile="${esc(profile.id)}">Edit profile</button><button class="delete-record" data-delete-record="${esc(profile.id)}" aria-label="Delete ${esc(name)}">Delete profile</button>`:''}
       <button class="button secondary" data-person="${esc(name)}">Open wardrobe <span aria-hidden="true">→</span></button>
@@ -41,6 +41,7 @@ function refreshPeople() {
   const names = [...recordNames('person'),...items.filter(i=>!i.deletedAt).map(i=>i.person)];
   const unique = new Map(names.filter(Boolean).map(n=>[cleanName(n), n]));
   $('#people').replaceChildren(...Array.from(unique.values()).sort().map(n=>new Option(n,n)));
+  syncLookTalent();
   updateLookLink();
   if(view==='talent')renderTalent();
 }
@@ -150,6 +151,7 @@ function setupInventory(){
   refreshPeople();
   for(const id of ['#ownership','#location','#scope']) $(id).onchange=rack;
   $('#talent').oninput=event=>{
+    syncLookTalent();
     updateLookLink();
     applyQuery(event.target.value.trim()?{scope:'person'}:{});
   };

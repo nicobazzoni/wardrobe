@@ -20,7 +20,25 @@
 <select id="order" aria-label="Sort inventory"><option value="new">Newest</option><option value="name">Name A–Z</option><option value="brand">Brand</option><option value="asc">Price ↑</option><option value="desc">Price ↓</option></select>
 <button class="delete-selected" hidden>Delete selected</button><button class="text-button" id="open-trash">Trash</button><button id="original-photos" class="text-button" aria-pressed="false" aria-controls="items">Show originals</button><button id="layout" class="text-button">List view</button></div>
 <div class="items" id="items"></div><button id="more" class="button secondary" hidden>Show more</button></section>
-<button id="jump" class="button primary">View board</button><section class="outfit" id="outfit"><div class="board-header"><div><span class="small-label">STYLING</span><h2>Outfit board</h2></div><div class="board-actions"><button id="clear" class="text-button">Clear board</button><button class="delete-selected" hidden>Delete selected</button></div></div><div class="board" id="board"><div class="board-guide"><span>STUDIO / LOOK STUDY</span><span id="board-number">01</span></div><div id="board-pieces"></div><div class="empty-board" id="empty-board"><div class="empty-art">✧</div><h3>Start a look</h3><p>Select a piece or drag it here.</p></div><div class="board-footer"><span id="piece-count">0 pieces selected</span><span>Drag to arrange</span></div></div><div class="look-details"><div class="field-row"><label>Look name<input id="look-name" placeholder="e.g. Monday morning blues" maxlength="80"></label><label>Air date<input type="date" id="air-date"></label></div><label>Styling notes<textarea id="notes" placeholder="Mic placement, shoe swaps, accessories…" rows="2" maxlength="1000"></textarea></label><div class="save-row"><span>Shared wardrobe</span><button class="button primary" id="save">Save look <span>＋</span></button></div></div></section></div></div>
+<button id="jump" class="button primary">View board</button><section class="outfit" id="outfit"><div class="board-header"><div><span class="small-label">STYLING</span><h2>Outfit board</h2></div><div class="board-actions"><button id="clear" class="text-button">Clear board</button><button class="delete-selected" hidden>Delete selected</button></div></div><div class="board" id="board"><div class="board-guide"><span>STUDIO / LOOK STUDY</span><span id="board-number">01</span></div><div id="board-pieces"></div><div class="empty-board" id="empty-board"><div class="empty-art">✧</div><h3>Start a look</h3><p>Select a piece or drag it here.</p></div><div class="board-footer"><span id="piece-count">0 pieces selected</span><span>Drag to arrange</span></div></div>
+<div id="size-tools" hidden>
+  <label for="size-piece">Resize piece</label>
+  <select id="size-piece"></select>
+  <div class="size-controls">
+    <button type="button" id="shrink" aria-label="Make piece smaller">−</button>
+    <input type="range" id="piece-scale" min="25" max="180" step="5" value="100" aria-label="Piece size">
+    <button type="button" id="grow" aria-label="Make piece larger">+</button>
+    <output for="piece-scale" id="size-value">100%</output>
+  </div>
+</div>
+<div class="look-details">
+  <label class="look-talent">Talent for this look
+    <select id="look-talent" required></select>
+  </label>
+  <label id="new-talent-row" hidden>New talent name
+    <input id="new-look-talent" maxlength="80" placeholder="Enter a name">
+  </label>
+<div class="field-row"><label>Look name<input id="look-name" placeholder="e.g. Monday morning blues" maxlength="80"></label><label>Air date<input type="date" id="air-date"></label></div><label>Styling notes<textarea id="notes" placeholder="Mic placement, shoe swaps, accessories…" rows="2" maxlength="1000"></textarea></label><div class="save-row"><span>Shared wardrobe</span><button class="button primary" id="save">Save look <span>＋</span></button></div></div></section></div></div>
 <section id="catalog-view" hidden>
 <div class="directory-tools"><select id="catalog-kind" aria-label="Catalog type"></select>
 <div class="search-wrap"><input type="search" id="catalog-search" placeholder="Search catalog" aria-label="Search catalog"></div>
