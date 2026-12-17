@@ -4,12 +4,37 @@ service cloud.firestore {
     match /catalog/{id} {
       allow read: if request.auth != null;
     }
+    // Only the original wardrobe and approved managers can retrieve the link.
+    match /demoConfig/wardrobe {
+      allow get: if request.auth != null && (
+        request.auth.uid == resource.data.owner ||
+        request.auth.token.get('wardrobeWorkspace', '') == resource.data.owner
+      );
+    }
+
+    function demo() {
+      return get(/databases/$(database)/documents/demoConfig/wardrobe).data;
+    }
+
+    match /wardrobeAccess/{browser} {
+      function self() { return request.auth != null && request.auth.uid == browser; }
+      allow get, delete: if self();
+      allow create, update: if self()
+        && request.resource.data.keys().hasOnly(['key','owner'])
+        && request.resource.data.owner == demo().owner && request.resource.data.key is string
+        && request.resource.data.key == demo().key;
+    }
+
     match /workspaces/{uid} {
+      function linked() {
+        return uid == demo().owner &&
+          get(/databases/$(database)/documents/wardrobeAccess/$(request.auth.uid)).data.key == demo().key;
+      }
       // Only Firebase administrators can assign a shared wardrobe claim.
       function canUseWardrobe() {
         return request.auth != null && (
           request.auth.uid == uid ||
-          request.auth.token.get('wardrobeWorkspace', '') == uid
+          request.auth.token.get('wardrobeWorkspace', '') == uid || linked()
         );
       }
       allow get: if canUseWardrobe();

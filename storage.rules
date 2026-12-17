@@ -2,11 +2,18 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /workspaces/{uid}/pieces/{id}/{photo} {
+      // Firestore only accepts browser grants verified against the private key.
+      function linked() {
+        let demo = firestore.get(/databases/(default)/documents/demoConfig/wardrobe).data;
+        let grant = firestore.get(/databases/(default)/documents/wardrobeAccess/$(request.auth.uid)).data;
+        return demo.owner == uid && grant.owner == uid && grant.key == demo.key;
+      }
       // Only Firebase administrators can assign a shared wardrobe claim.
       function canUseWardrobe() {
         return request.auth != null && (
           request.auth.uid == uid ||
-          request.auth.token.get('wardrobeWorkspace', '') == uid
+          ('wardrobeWorkspace' in request.auth.token && request.auth.token.wardrobeWorkspace == uid) ||
+          linked()
         );
       }
       allow get, delete: if canUseWardrobe();

@@ -12,6 +12,46 @@ const statusLabel = $('#sync-status');
 function lockSaving(locked) {
   for (const button of document.querySelectorAll('#save,#add-talent,#add-option,#add-item,#item-form [type=submit],.edit-piece,[data-delete]')) button.disabled=locked;
 }
+function showLinkError() {
+  statusLabel.textContent = 'Link unavailable · Request a new device link';
+  $('#items').textContent = 'Open the latest device link from the original wardrobe.';
+}
+
+// Only the owner and previously approved managers can retrieve the link.
+async function setupDeviceLink(db, store, workspaceId) {
+  try {
+    const config = await db.getDocFromServer(db.doc(store, 'demoConfig', 'wardrobe'));
+    if (!config.exists() || config.data().owner !== workspaceId) return;
+    const { owner, key } = config.data();
+    const dialog = $('#device-dialog');
+    const field = $('#device-url');
+    const message = $('#device-message');
+    $('#device-link').hidden = false;
+    $('#device-link').onclick = () => {
+      field.value = 'https://wardrobe-iota-seven.vercel.app/#wardrobe=' + owner + '.' + key;
+      message.textContent = '';
+      dialog.showModal();
+    };
+    $('#device-close').onclick = () => dialog.close();
+    dialog.onclose = () => { field.value = ''; };
+    $('#device-copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        message.textContent = 'Copied';
+      } catch {
+        field.select();
+        message.textContent = 'Copy the selected link';
+      }
+    };
+  } catch (error) {
+    if (error.code !== 'permission-denied') console.warn('Device link unavailable');
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#wardrobe=')) location.reload();
+});
+
 async function connectWardrobe(){
   lockSaving(true);
   const sdk = name => import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
@@ -22,15 +62,34 @@ async function connectWardrobe(){
   const user=auth.currentUser || (await accounts.signInAnonymously(auth)).user;
   const store=db.getFirestore(app);
   const storage=files.getStorage(app);
-  // Refresh on startup so a newly approved browser can join on reload.
-  // The workspace comes from Firebase, never from the URL or local settings.
   const { claims } = await user.getIdTokenResult(true);
-  const workspaceId = claims.wardrobeWorkspace || user.uid;
+  const access = db.doc(store, 'wardrobeAccess', user.uid);
+  const incoming = location.hash.match(/^#wardrobe=([A-Za-z0-9_-]{20,128})\.([a-f0-9]{64})$/);
+  let workspaceId = claims.wardrobeWorkspace || user.uid;
+
+  if (location.hash.startsWith('#wardrobe=')) {
+    if (!incoming) return showLinkError();
+    const [, owner, key] = incoming;
+    if (owner !== workspaceId) {
+      try {
+        // Rules verify the key before granting this browser access.
+        await db.setDoc(access, { owner, key });
+        workspaceId = owner;
+      } catch (error) {
+        if (error.code === 'permission-denied') return showLinkError();
+        throw error;
+      }
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  } else if (!claims.wardrobeWorkspace) {
+    const saved = await db.getDocFromServer(access);
+    if (saved.exists()) workspaceId = saved.data().owner;
+  }
+
   const shared = workspaceId !== user.uid;
   const root = db.doc(store, 'workspaces', workspaceId);
   $('#workspace-mode').textContent =
     (shared ? 'Shared wardrobe · ' : 'Wardrobe · ') + workspaceId.slice(0, 6);
-
   const collection=name=>db.collection(root,name);
   const reference=(name,id)=>db.doc(collection(name),id);
   const directory=installDirectory(db,store,collection);
@@ -73,7 +132,11 @@ async function connectWardrobe(){
     }
   }
   statusLabel.textContent='Loading wardrobe…';
-  const workspace=await db.getDocFromServer(root);
+  const workspace = await db.getDocFromServer(root).catch(error => {
+    if (shared && error.code === 'permission-denied') return null;
+    throw error;
+  });
+  if (!workspace) return showLinkError();
   if (!workspace.exists()) {
     if (shared) throw Error('Shared wardrobe unavailable');
     await db.setDoc(root, { mode: 'demo' });
@@ -160,7 +223,13 @@ async function connectWardrobe(){
   }
   render();
   lockSaving(false);
-  statusLabel.textContent='Firebase connected';
+  statusLabel.textContent = shared ? 'Shared wardrobe connected' : 'Firebase connected';
+  if (claims.wardrobeWorkspace || workspaceId === user.uid) {
+    setupDeviceLink(db, store, workspaceId);
+  }
+  if (!shared && !garments.length && !savedLooks.length) {
+    statusLabel.textContent = 'New browser · Open your private wardrobe link';
+  }
 
   let failed=0;
   await Promise.all(garments.flatMap(item=>['photo','cutout'].map(async key=>{

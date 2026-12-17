@@ -1,7 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Wardrobe — Outfit workspace</title><link rel="stylesheet" href="styles.css"></head>
 <body><aside class="sidebar"><a class="brand" href="#"><span class="brand-icon">W</span><span>studio<span class="brand-light">wardrobe</span></span></a><div class="workspace-label">THE WARDROBE WORKSPACE</div><nav><button class="nav active" data-view="builder"><span>▦</span> Inventory</button><button class="nav" data-view="talent">Talent</button><button class="nav" data-view="catalog">Catalog</button><button class="nav" data-view="looks"><span>▤</span> Saved looks <b id="look-count">0</b></button><button class="nav" data-view="schedule"><span>▦</span> Air-date planner</button></nav><div class="profile"><span class="avatar">WS</span><div>Wardrobe team<small><span id="workspace-mode">Demo workspace</span></small></div></div></aside>
-<main><header class="topbar"><span>Wardrobe workspace <span class="slash">/</span> <strong id="breadcrumb">Inventory</strong></span><span class="demo-tag" id="sync-status" role="status">Connecting…</span></header><section class="page-title"><div><div class="eyebrow">STUDIO WARDROBE</div><h1 id="page-heading">Inventory</h1><p id="page-description">Search the wardrobe and select pieces to build a look.</p></div><button class="button primary" id="add-item">＋ Add clothing</button></section>
+<dialog id="device-dialog" aria-labelledby="device-heading">
+  <div class="dialog-heading">
+    <h2 id="device-heading">Open on another device</h2>
+    <button type="button" class="text-button" id="device-close">Close ×</button>
+  </div>
+  <p>Open this private link once in each browser. Anyone with it can view, edit and delete wardrobe items. Keep it private.</p>
+  <label>Private wardrobe link
+    <input id="device-url" readonly autocomplete="off">
+  </label>
+  <button type="button" class="button primary" id="device-copy">Copy link</button>
+  <span id="device-message" role="status"></span>
+</dialog>
+<main><header class="topbar"><span>Wardrobe workspace <span class="slash">/</span> <strong id="breadcrumb">Inventory</strong></span><button type="button" class="text-button" id="device-link" hidden>Device link</button>
+<span class="demo-tag" id="sync-status" role="status">Connecting…</span></header><section class="page-title"><div><div class="eyebrow">STUDIO WARDROBE</div><h1 id="page-heading">Inventory</h1><p id="page-description">Search the wardrobe and select pieces to build a look.</p></div><button class="button primary" id="add-item">＋ Add clothing</button></section>
 <div id="builder-view"><section class="talentbar"><div class="talent-portrait">–</div><div><label for="talent">STYLING FOR</label><input id="talent" list="people" maxlength="80" placeholder="Find or enter a name"><datalist id="people"></datalist></div><span class="talent-divider"></span><div class="talent-meta"><strong id="talent-show">Choose talent</strong><span>Talent wardrobe</span></div><div class="talent-tip"><button class="text-button" id="person-looks">Saved looks</button><button class="text-button" id="personal">Show this wardrobe</button></div></section>
 <div class="workgrid"><section class="closet"><div class="search-row">
 <div class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search pieces, talent, brand, color, ID…" aria-label="Search inventory"><kbd>/</kbd></div>
