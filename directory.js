@@ -42,7 +42,7 @@ function installDirectory(db,store,collection){
   }
   async function initialize(garments,outfits){
     await Promise.all(Object.keys(groups).map(async key=>{
-      const snapshot=await db.getDocsFromServer(collection(groups[key]));
+      const snapshot=await db.getDocs(collection(groups[key]));
       for(const doc of snapshot.docs)records[key].set(doc.id,{id:doc.id,...doc.data()});
     }));
     const pending=new Map(),updates=[];
@@ -106,7 +106,7 @@ function installDirectory(db,store,collection){
     const links=[];
     if(renaming){
       for(const [group,field] of [['pieces','person'],['looks','talent']]){
-        const result=await db.getDocsFromServer(db.query(collection(group),db.where('talentId','==',original.id)));
+        const result=await db.getDocs(db.query(collection(group),db.where('talentId','==',original.id)));
         for(const doc of result.docs)links.push({ref:doc.ref,field});
       }
     }
@@ -135,7 +135,7 @@ function installDirectory(db,store,collection){
     if(key==='person')dependencies.push(['looks','talentId']);
     if(key==='category')dependencies.push(['subcategories','parentId']);
     for(const [group,field] of dependencies){
-      const found=await db.getDocsFromServer(db.query(collection(group),db.where(field,'==',id),db.limit(1)));
+      const found=await db.getDocs(db.query(collection(group),db.where(field,'==',id),db.limit(1)));
       if(!found.empty)throw Error('Still linked to '+group+'. Check Trash and reload for recent changes.');
     }
     await db.deleteDoc(ref(key,id));

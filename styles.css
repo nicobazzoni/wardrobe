@@ -1998,3 +1998,32 @@ kbd {
   margin-left: 10px;
   font-size: 13px;
 }
+
+/* First visit on a phone or a new browser */
+#device-qr svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+#join-device {
+  max-width: 560px;
+  background: white;
+  padding: 18px;
+  margin: 12px auto;
+  border-radius: 10px;
+  border: 1px solid var(--green);
+}
+#join-device p,
+#join-device label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#join-url {
+  margin: 6px 0 12px;
+  font-size: 16px;
+}
+#join-message {
+  display: block;
+  font-size: 14px;
+}

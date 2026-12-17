@@ -12,7 +12,28 @@ const statusLabel = $('#sync-status');
 function lockSaving(locked) {
   for (const button of document.querySelectorAll('#save,#add-talent,#add-option,#add-item,#item-form [type=submit],.edit-piece,[data-delete]')) button.disabled=locked;
 }
+const deviceFragment = /^#wardrobe=([A-Za-z0-9_-]{20,128})\.([a-f0-9]{64})$/;
+
+function offerDeviceLink() {
+  const panel = $('#join-device');
+  panel.hidden = false;
+  panel.onsubmit = event => {
+    event.preventDefault();
+    const field = $('#join-url');
+    const fragment = field.value.trim().split('#').pop();
+    const hash = '#' + fragment;
+    if (!deviceFragment.test(hash)) {
+      $('#join-message').textContent = 'Copy the entire link using Device link on your connected computer.';
+      return;
+    }
+    field.value = '';
+    history.replaceState(null, '', location.pathname + location.search + hash);
+    location.reload();
+  };
+}
+
 function showLinkError() {
+  offerDeviceLink();
   statusLabel.textContent = 'Link unavailable · Request a new device link';
   $('#items').textContent = 'Open the latest device link from the original wardrobe.';
 }
@@ -20,7 +41,7 @@ function showLinkError() {
 // Only the owner and previously approved managers can retrieve the link.
 async function setupDeviceLink(db, store, workspaceId) {
   try {
-    const config = await db.getDocFromServer(db.doc(store, 'demoConfig', 'wardrobe'));
+    const config = await db.getDoc(db.doc(store, 'demoConfig', 'wardrobe'));
     if (!config.exists() || config.data().owner !== workspaceId) return;
     const { owner, key } = config.data();
     const dialog = $('#device-dialog');
@@ -31,9 +52,18 @@ async function setupDeviceLink(db, store, workspaceId) {
       field.value = 'https://wardrobe-iota-seven.vercel.app/#wardrobe=' + owner + '.' + key;
       message.textContent = '';
       dialog.showModal();
+      if (typeof qrcode === 'function') {
+        const qr = qrcode(0, 'M');
+        qr.addData(field.value);
+        qr.make();
+        $('#device-qr').innerHTML = qr.createSvgTag(4, 16);
+      }
     };
     $('#device-close').onclick = () => dialog.close();
-    dialog.onclose = () => { field.value = ''; };
+    dialog.onclose = () => {
+      field.value = '';
+      $('#device-qr').replaceChildren();
+    };
     $('#device-copy').onclick = async () => {
       try {
         await navigator.clipboard.writeText(field.value);
@@ -55,7 +85,8 @@ window.addEventListener('hashchange', () => {
 async function connectWardrobe(){
   lockSaving(true);
   const sdk = name => import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
-  const [core,accounts,db,files]=await Promise.all(['app','auth','firestore','storage'].map(sdk));
+  const [core,accounts,db,files]=await Promise.all(['app','auth','firestore-lite','storage'].map(sdk));
+  statusLabel.textContent = 'Connecting to Firebase…';
   const app=core.initializeApp(firebaseConfig);
   const auth=accounts.getAuth(app);
   await auth.authStateReady();
@@ -64,7 +95,7 @@ async function connectWardrobe(){
   const storage=files.getStorage(app);
   const { claims } = await user.getIdTokenResult(true);
   const access = db.doc(store, 'wardrobeAccess', user.uid);
-  const incoming = location.hash.match(/^#wardrobe=([A-Za-z0-9_-]{20,128})\.([a-f0-9]{64})$/);
+  const incoming = location.hash.match(deviceFragment);
   let workspaceId = claims.wardrobeWorkspace || user.uid;
 
   if (location.hash.startsWith('#wardrobe=')) {
@@ -73,6 +104,7 @@ async function connectWardrobe(){
     if (owner !== workspaceId) {
       try {
         // Rules verify the key before granting this browser access.
+        statusLabel.textContent = 'Connecting this device…';
         await db.setDoc(access, { owner, key });
         workspaceId = owner;
       } catch (error) {
@@ -82,7 +114,7 @@ async function connectWardrobe(){
     }
     history.replaceState(null, '', location.pathname + location.search);
   } else if (!claims.wardrobeWorkspace) {
-    const saved = await db.getDocFromServer(access);
+    const saved = await db.getDoc(access);
     if (saved.exists()) workspaceId = saved.data().owner;
   }
 
@@ -132,7 +164,7 @@ async function connectWardrobe(){
     }
   }
   statusLabel.textContent='Loading wardrobe…';
-  const workspace = await db.getDocFromServer(root).catch(error => {
+  const workspace = await db.getDoc(root).catch(error => {
     if (shared && error.code === 'permission-denied') return null;
     throw error;
   });
@@ -142,18 +174,19 @@ async function connectWardrobe(){
     await db.setDoc(root, { mode: 'demo' });
   }
   const [inventory,outfits]=await Promise.all([
-    db.getDocsFromServer(collection('pieces')),
-    db.getDocsFromServer(collection('looks'))
+    db.getDocs(collection('pieces')),
+    db.getDocs(collection('looks'))
   ]);
   const garments=inventory.docs.map(d=>d.data());
   const savedLooks=outfits.docs.map(d=>d.data());
   garments.sort((a,b)=>(a.position??Infinity)-(b.position??Infinity));
+  statusLabel.textContent = 'Loading catalog…';
   await directory.initialize(garments,savedLooks);
   items=garments;
   looks=savedLooks.sort((a,b)=>b.id.localeCompare(a.id));
   async function purge(item){
     const target=reference('pieces',item.id);
-    const [snap,currentLooks]=await Promise.all([db.getDocFromServer(target),db.getDocsFromServer(collection('looks'))]);
+    const [snap,currentLooks]=await Promise.all([db.getDoc(target),db.getDocs(collection('looks'))]);
     if(!snap.exists()||!snap.data().deletedAt)throw Error('Piece is no longer in Trash');
     if(currentLooks.docs.some(d=>d.data().pieces.some(p=>p.id===item.id))){
       throw Object.assign(Error('In use'),{code:'in-use'});
@@ -228,7 +261,8 @@ async function connectWardrobe(){
     setupDeviceLink(db, store, workspaceId);
   }
   if (!shared && !garments.length && !savedLooks.length) {
-    statusLabel.textContent = 'New browser · Open your private wardrobe link';
+    statusLabel.textContent = 'Connected · Empty wardrobe';
+    offerDeviceLink();
   }
 
   let failed=0;
@@ -252,5 +286,5 @@ async function connectWardrobe(){
 connectWardrobe().catch(error=>{
   console.error('Wardrobe connection failed',error.code||error.message);
   statusLabel.textContent='Firebase offline · Reload to retry';
-  toast('Cloud unavailable. Local copies are unchanged.');
+  toast('Could not load the wardrobe. Check your connection and reload.');
 });
