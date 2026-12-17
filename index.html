@@ -1,28 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Wardrobe — Outfit workspace</title><link rel="stylesheet" href="styles.css"></head>
 <body><aside class="sidebar"><a class="brand" href="#"><span class="brand-icon">W</span><span>studio<span class="brand-light">wardrobe</span></span></a><div class="workspace-label">THE WARDROBE WORKSPACE</div><nav><button class="nav active" data-view="builder"><span>▦</span> Inventory</button><button class="nav" data-view="talent">Talent</button><button class="nav" data-view="catalog">Catalog</button><button class="nav" data-view="looks"><span>▤</span> Saved looks <b id="look-count">0</b></button><button class="nav" data-view="schedule"><span>▦</span> Air-date planner</button></nav><div class="profile"><span class="avatar">WS</span><div>Wardrobe team<small><span id="workspace-mode">Demo workspace</span></small></div></div></aside>
-<dialog id="device-dialog" aria-labelledby="device-heading">
-  <div class="dialog-heading">
-    <h2 id="device-heading">Open on another device</h2>
-    <button type="button" class="text-button" id="device-close">Close ×</button>
-  </div>
-  <p>Scan with your phone or copy this link to another browser. Anyone with it can view, edit and delete wardrobe items. Keep it private.</p>
-  <div id="device-qr" aria-label="Private device QR code"></div>
-  <label>Private wardrobe link
-    <input id="device-url" readonly autocomplete="off">
-  </label>
-  <button type="button" class="button primary" id="device-copy">Copy link</button>
-  <span id="device-message" role="status"></span>
-</dialog>
-<main><header class="topbar"><span>Wardrobe workspace <span class="slash">/</span> <strong id="breadcrumb">Inventory</strong></span><button type="button" class="text-button" id="device-link" hidden>Device link</button>
-<span class="demo-tag" id="sync-status" role="status">Connecting…</span></header>
-<section id="join-device" hidden>
-  <strong>This browser isn’t connected to your shared wardrobe yet.</strong>
-  <p>On the computer showing your clothes, choose <b>Device link</b>.</p>
-  <p><b>Phone</b> · Scan the QR code with your camera and open the link.</p>
-  <p><b>Computer</b> · Choose <b>Copy link</b> and open it in this browser’s address bar.</p>
-  <small>No sign-in needed. This browser will remember your wardrobe until its site data is cleared.</small>
-</section>
+<main><header class="topbar"><span>Wardrobe workspace <span class="slash">/</span> <strong id="breadcrumb">Inventory</strong></span><span class="demo-tag" id="sync-status" role="status">Connecting…</span></header>
 <section class="page-title"><div><div class="eyebrow">STUDIO WARDROBE</div><h1 id="page-heading">Inventory</h1><p id="page-description">Search the wardrobe and select pieces to build a look.</p></div><button class="button primary" id="add-item">＋ Add clothing</button></section>
 <div id="builder-view"><section class="talentbar"><div class="talent-portrait">–</div><div><label for="talent">STYLING FOR</label><input id="talent" list="people" maxlength="80" placeholder="Find or enter a name"><datalist id="people"></datalist></div><span class="talent-divider"></span><div class="talent-meta"><strong id="talent-show">Choose talent</strong><span>Talent wardrobe</span></div><div class="talent-tip"><button class="text-button" id="person-looks">Saved looks</button><button class="text-button" id="personal">Show this wardrobe</button></div></section>
 <div class="workgrid"><section class="closet"><div class="search-row">
@@ -41,7 +20,7 @@
 <select id="order" aria-label="Sort inventory"><option value="new">Newest</option><option value="name">Name A–Z</option><option value="brand">Brand</option><option value="asc">Price ↑</option><option value="desc">Price ↓</option></select>
 <button class="delete-selected" hidden>Delete selected</button><button class="text-button" id="open-trash">Trash</button><button id="original-photos" class="text-button" aria-pressed="false" aria-controls="items">Show originals</button><button id="layout" class="text-button">List view</button></div>
 <div class="items" id="items"></div><button id="more" class="button secondary" hidden>Show more</button></section>
-<button id="jump" class="button primary">View board</button><section class="outfit" id="outfit"><div class="board-header"><div><span class="small-label">STYLING</span><h2>Outfit board</h2></div><div class="board-actions"><button id="clear" class="text-button">Clear board</button><button class="delete-selected" hidden>Delete selected</button></div></div><div class="board" id="board"><div class="board-guide"><span>STUDIO / LOOK STUDY</span><span id="board-number">01</span></div><div id="board-pieces"></div><div class="empty-board" id="empty-board"><div class="empty-art">✧</div><h3>Start a look</h3><p>Select a piece or drag it here.</p></div><div class="board-footer"><span id="piece-count">0 pieces selected</span><span>Drag to arrange</span></div></div><div class="look-details"><div class="field-row"><label>Look name<input id="look-name" placeholder="e.g. Monday morning blues" maxlength="80"></label><label>Air date<input type="date" id="air-date"></label></div><label>Styling notes<textarea id="notes" placeholder="Mic placement, shoe swaps, accessories…" rows="2" maxlength="1000"></textarea></label><div class="save-row"><span>Private workspace</span><button class="button primary" id="save">Save look <span>＋</span></button></div></div></section></div></div>
+<button id="jump" class="button primary">View board</button><section class="outfit" id="outfit"><div class="board-header"><div><span class="small-label">STYLING</span><h2>Outfit board</h2></div><div class="board-actions"><button id="clear" class="text-button">Clear board</button><button class="delete-selected" hidden>Delete selected</button></div></div><div class="board" id="board"><div class="board-guide"><span>STUDIO / LOOK STUDY</span><span id="board-number">01</span></div><div id="board-pieces"></div><div class="empty-board" id="empty-board"><div class="empty-art">✧</div><h3>Start a look</h3><p>Select a piece or drag it here.</p></div><div class="board-footer"><span id="piece-count">0 pieces selected</span><span>Drag to arrange</span></div></div><div class="look-details"><div class="field-row"><label>Look name<input id="look-name" placeholder="e.g. Monday morning blues" maxlength="80"></label><label>Air date<input type="date" id="air-date"></label></div><label>Styling notes<textarea id="notes" placeholder="Mic placement, shoe swaps, accessories…" rows="2" maxlength="1000"></textarea></label><div class="save-row"><span>Shared wardrobe</span><button class="button primary" id="save">Save look <span>＋</span></button></div></div></section></div></div>
 <section id="catalog-view" hidden>
 <div class="directory-tools"><select id="catalog-kind" aria-label="Catalog type"></select>
 <div class="search-wrap"><input type="search" id="catalog-search" placeholder="Search catalog" aria-label="Search catalog"></div>
@@ -95,4 +74,4 @@
 </fieldset>
 <div class="clean-commands"><button class="text-button" id="clean-revert">Remove cutout</button><button disabled class="button primary" id="clean-save">Save cutout</button></div>
 </dialog>
-<script src="cleanse.js"></script><script src="vendor/qrcode.js"></script><script src="cloud.js"></script></body></html>
+<script src="cleanse.js"></script><script src="cloud.js"></script></body></html>

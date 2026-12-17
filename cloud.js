@@ -12,98 +12,31 @@ const statusLabel = $('#sync-status');
 function lockSaving(locked) {
   for (const button of document.querySelectorAll('#save,#add-talent,#add-option,#add-item,#item-form [type=submit],.edit-piece,[data-delete]')) button.disabled=locked;
 }
-const deviceFragment = /^#wardrobe=([A-Za-z0-9_-]{20,128})\.([a-f0-9]{64})$/;
 
-function showLinkError() {
-  $('#join-device').hidden = false;
-  statusLabel.textContent = 'Link unavailable · Request a new device link';
-  $('#items').textContent = 'Open the latest device link from the original wardrobe.';
-}
-
-// Only the owner and previously approved managers can retrieve the link.
-async function setupDeviceLink(db, store, workspaceId) {
-  try {
-    const config = await db.getDoc(db.doc(store, 'demoConfig', 'wardrobe'));
-    if (!config.exists() || config.data().owner !== workspaceId) return;
-    const { owner, key } = config.data();
-    const dialog = $('#device-dialog');
-    const field = $('#device-url');
-    const message = $('#device-message');
-    $('#device-link').hidden = false;
-    $('#device-link').onclick = () => {
-      field.value = 'https://wardrobe-iota-seven.vercel.app/#wardrobe=' + owner + '.' + key;
-      message.textContent = '';
-      dialog.showModal();
-      if (typeof qrcode === 'function') {
-        const qr = qrcode(0, 'M');
-        qr.addData(field.value);
-        qr.make();
-        $('#device-qr').innerHTML = qr.createSvgTag(4, 16);
-      }
-    };
-    $('#device-close').onclick = () => dialog.close();
-    dialog.onclose = () => {
-      field.value = '';
-      $('#device-qr').replaceChildren();
-    };
-    $('#device-copy').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        message.textContent = 'Copied';
-      } catch {
-        field.select();
-        message.textContent = 'Copy the selected link';
-      }
-    };
-  } catch (error) {
-    if (error.code !== 'permission-denied') console.warn('Device link unavailable');
-  }
-}
-
-window.addEventListener('hashchange', () => {
-  if (location.hash.startsWith('#wardrobe=')) location.reload();
-});
-
-async function connectWardrobe(){
+// All browsers use the same demo. Firebase signs in silently for rule checks.
+async function connectWardrobe() {
   lockSaving(true);
-  const sdk = name => import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+name+'.js');
-  const [core,accounts,db,files]=await Promise.all(['app','auth','firestore-lite','storage'].map(sdk));
-  statusLabel.textContent = 'Connecting to Firebase…';
-  const app=core.initializeApp(firebaseConfig);
-  const auth=accounts.getAuth(app);
-  await auth.authStateReady();
-  const user=auth.currentUser || (await accounts.signInAnonymously(auth)).user;
-  const store=db.getFirestore(app);
-  const storage=files.getStorage(app);
-  const { claims } = await user.getIdTokenResult(true);
-  const access = db.doc(store, 'wardrobeAccess', user.uid);
-  const incoming = location.hash.match(deviceFragment);
-  let workspaceId = claims.wardrobeWorkspace || user.uid;
-
   if (location.hash.startsWith('#wardrobe=')) {
-    if (!incoming) return showLinkError();
-    const [, owner, key] = incoming;
-    if (owner !== workspaceId) {
-      try {
-        // Rules verify the key before granting this browser access.
-        statusLabel.textContent = 'Connecting this device…';
-        await db.setDoc(access, { owner, key });
-        workspaceId = owner;
-      } catch (error) {
-        if (error.code === 'permission-denied') return showLinkError();
-        throw error;
-      }
-    }
     history.replaceState(null, '', location.pathname + location.search);
-  } else if (!claims.wardrobeWorkspace) {
-    const saved = await db.getDoc(access);
-    if (saved.exists()) workspaceId = saved.data().owner;
   }
+  const sdk = name => import('https://www.gstatic.com/firebasejs/11.10.0/firebase-' + name + '.js');
+  const [core, accounts, db, files] = await Promise.all(
+    ['app', 'auth', 'firestore-lite', 'storage'].map(sdk)
+  );
+  const app = core.initializeApp(firebaseConfig);
+  const auth = accounts.getAuth(app);
+  await auth.authStateReady();
+  if (!auth.currentUser) await accounts.signInAnonymously(auth);
 
-  const shared = workspaceId !== user.uid;
-  const root = db.doc(store, 'workspaces', workspaceId);
-  $('#workspace-mode').textContent =
-    (shared ? 'Shared wardrobe · ' : 'Wardrobe · ') + workspaceId.slice(0, 6);
+  const store = db.getFirestore(app);
+  const storage = files.getStorage(app);
+  statusLabel.textContent = 'Opening shared wardrobe…';
+  const demo = await db.getDoc(db.doc(store, 'demoConfig', 'public'));
+  if (!demo.exists() || !demo.data().workspace) {
+    throw Error('Shared demo is not configured');
+  }
+  const root = db.doc(store, 'workspaces', demo.data().workspace);
+  $('#workspace-mode').textContent = 'Shared demo';
   const collection=name=>db.collection(root,name);
   const reference=(name,id)=>db.doc(collection(name),id);
   const directory=installDirectory(db,store,collection);
@@ -146,15 +79,6 @@ async function connectWardrobe(){
     }
   }
   statusLabel.textContent='Loading wardrobe…';
-  const workspace = await db.getDoc(root).catch(error => {
-    if (shared && error.code === 'permission-denied') return null;
-    throw error;
-  });
-  if (!workspace) return showLinkError();
-  if (!workspace.exists()) {
-    if (shared) throw Error('Shared wardrobe unavailable');
-    await db.setDoc(root, { mode: 'demo' });
-  }
   const [inventory,outfits]=await Promise.all([
     db.getDocs(collection('pieces')),
     db.getDocs(collection('looks'))
@@ -238,14 +162,7 @@ async function connectWardrobe(){
   }
   render();
   lockSaving(false);
-  statusLabel.textContent = shared ? 'Shared wardrobe connected' : 'Firebase connected';
-  if (claims.wardrobeWorkspace || workspaceId === user.uid) {
-    setupDeviceLink(db, store, workspaceId);
-  }
-  if (!shared && !garments.length && !savedLooks.length) {
-    statusLabel.textContent = 'New browser';
-    $('#join-device').hidden = false;
-  }
+  statusLabel.textContent = 'Shared wardrobe connected';
 
   let failed=0;
   await Promise.all(garments.flatMap(item=>['photo','cutout'].map(async key=>{
