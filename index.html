@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Wardrobe — Outfit workspace</title><link rel="stylesheet" href="styles.css"></head>
+<body><aside class="sidebar"><a class="brand" href="#"><span class="brand-icon">W</span><span>studio<span class="brand-light">wardrobe</span></span></a><div class="workspace-label">THE WARDROBE WORKSPACE</div><nav><button class="nav active" data-view="builder"><span>▦</span> Inventory</button><button class="nav" data-view="talent">Talent</button><button class="nav" data-view="catalog">Catalog</button><button class="nav" data-view="looks"><span>▤</span> Saved looks <b id="look-count">0</b></button><button class="nav" data-view="schedule"><span>▦</span> Air-date planner</button></nav><div class="profile"><span class="avatar">WS</span><div>Wardrobe team<small><span id="workspace-mode">Demo workspace</span></small></div></div></aside>
+<main><header class="topbar"><span>Wardrobe workspace <span class="slash">/</span> <strong id="breadcrumb">Inventory</strong></span><span class="demo-tag" id="sync-status" role="status">Connecting…</span></header><section class="page-title"><div><div class="eyebrow">STUDIO WARDROBE</div><h1 id="page-heading">Inventory</h1><p id="page-description">Search the wardrobe and select pieces to build a look.</p></div><button class="button primary" id="add-item">＋ Add clothing</button></section>
+<div id="builder-view"><section class="talentbar"><div class="talent-portrait">–</div><div><label for="talent">STYLING FOR</label><input id="talent" list="people" maxlength="80" placeholder="Find or enter a name"><datalist id="people"></datalist></div><span class="talent-divider"></span><div class="talent-meta"><strong id="talent-show">Choose talent</strong><span>Talent wardrobe</span></div><div class="talent-tip"><button class="text-button" id="person-looks">Saved looks</button><button class="text-button" id="personal">Show this wardrobe</button></div></section>
+<div class="workgrid"><section class="closet"><div class="search-row">
+<div class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search pieces, talent, brand, color, ID…" aria-label="Search inventory"><kbd>/</kbd></div>
+<button id="refine" class="button secondary" aria-expanded="false" aria-controls="refinements">Filters</button></div>
+<div class="filters" id="filters"></div>
+<div id="refinements" hidden><div class="inventory-filters">
+<select id="ownership" aria-label="Filter by owner"><option value="">All owners</option><option>Studio</option><option>Talent</option><option>Unconfirmed</option></select>
+<select id="location" aria-label="Filter by location"><option value="">All locations</option><option>In-house</option><option>Home</option><option>Office</option><option>Unconfirmed</option></select>
+<select id="scope" autocomplete="off" aria-label="Filter wardrobe"><option value="">All wardrobes</option><option value="person">Selected talent</option><option value="missing">Needs photo</option><option value="trash">Trash</option></select></div>
+<div class="inventory-filters" id="facets"></div></div>
+<div id="chips"></div>
+<div class="results-bar"><strong id="item-count" aria-live="polite"></strong>
+<select id="saved-query" aria-label="Saved searches"></select><button id="save-query" class="text-button">Save search</button>
+<button id="forget" class="text-button" hidden>Forget</button>
+<select id="order" aria-label="Sort inventory"><option value="new">Newest</option><option value="name">Name A–Z</option><option value="brand">Brand</option><option value="asc">Price ↑</option><option value="desc">Price ↓</option></select>
+<button class="delete-selected" hidden>Delete selected</button><button class="text-button" id="open-trash">Trash</button><button id="original-photos" class="text-button" aria-pressed="false" aria-controls="items">Show originals</button><button id="layout" class="text-button">List view</button></div>
+<div class="items" id="items"></div><button id="more" class="button secondary" hidden>Show more</button></section>
+<button id="jump" class="button primary">View board</button><section class="outfit" id="outfit"><div class="board-header"><div><span class="small-label">STYLING</span><h2>Outfit board</h2></div><div class="board-actions"><button id="clear" class="text-button">Clear board</button><button class="delete-selected" hidden>Delete selected</button></div></div><div class="board" id="board"><div class="board-guide"><span>STUDIO / LOOK STUDY</span><span id="board-number">01</span></div><div id="board-pieces"></div><div class="empty-board" id="empty-board"><div class="empty-art">✧</div><h3>Start a look</h3><p>Select a piece or drag it here.</p></div><div class="board-footer"><span id="piece-count">0 pieces selected</span><span>Drag to arrange</span></div></div><div class="look-details"><div class="field-row"><label>Look name<input id="look-name" placeholder="e.g. Monday morning blues" maxlength="80"></label><label>Air date<input type="date" id="air-date"></label></div><label>Styling notes<textarea id="notes" placeholder="Mic placement, shoe swaps, accessories…" rows="2" maxlength="1000"></textarea></label><div class="save-row"><span>Private workspace</span><button class="button primary" id="save">Save look <span>＋</span></button></div></div></section></div></div>
+<section id="catalog-view" hidden>
+<div class="directory-tools"><select id="catalog-kind" aria-label="Catalog type"></select>
+<div class="search-wrap"><input type="search" id="catalog-search" placeholder="Search catalog" aria-label="Search catalog"></div>
+<button class="button primary" id="add-option" disabled>＋ Add entry</button></div>
+<div id="catalog-list"></div></section>
+<section id="talent-view" hidden>
+<div class="directory-tools"><div class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="find-talent" placeholder="Search by name, city or studio" aria-label="Search talent"></div>
+<button class="button primary" id="add-talent" disabled>＋ Add talent</button><span id="talent-total" role="status"></span></div>
+<div id="directory"></div>
+</section>
+<section id="saved-view" hidden><button class="text-button" id="back-talent" hidden>← Back to Talent</button><div class="saved-toolbar"><p id="saved-description"></p><button class="button primary" id="new-look">＋ Build a look</button></div><div id="saved-grid" class="saved-grid"></div></section><footer class="page-footer"><span>STUDIO WARDROBE</span><span>Demo · Private browser workspace · Searches saved locally</span></footer></main>
+<dialog id="record-dialog"><form id="record-form">
+<div class="dialog-heading"><h2 id="record-title"></h2><button type="button" id="cancel-record" class="text-button">Close ✕</button></div>
+<label id="record-parent-label">Parent category<select id="record-parent"></select></label>
+<label>Name<input id="record-name" required autofocus></label>
+<div id="profile-fields"><label>City or studio<input id="record-city" maxlength="80"></label>
+<label>Wardrobe notes<textarea rows="3" maxlength="1000" id="record-notes"></textarea></label></div>
+<p role="alert" id="record-error"></p><button class="button primary" id="save-record">Save</button>
+</form></dialog>
+<dialog id="assignment" aria-labelledby="assignment-title">
+<form id="assign-form">
+<div class="dialog-heading"><h2 id="assignment-title">Assign talent</h2><button type="button" class="text-button" id="cancel-assign">Close ✕</button></div>
+<strong id="assign-piece"></strong>
+<p>Choose whose wardrobe this belongs in. Ownership and location stay the same.</p>
+<label>Talent<input id="assign-person" list="people" maxlength="80" autocomplete="off" placeholder="Search or enter a name" autofocus required></label>
+<small id="assign-help"></small>
+<div id="assign-error" role="alert"></div>
+<div class="assign-buttons"><button class="button primary" id="assign-save">Save assignment</button><button type="button" class="text-button" id="unassign">Unassign</button></div>
+</form></dialog>
+<dialog id="item-dialog"><form id="item-form"><div class="dialog-heading"><h2>Add to the rack</h2><button type="button" class="text-button" id="close-dialog">Close ✕</button></div><p>Record the piece now. You can add a photo later.</p><label>Piece name<input type="text" id="piece-name" name="name" autofocus required maxlength="60" placeholder="Enter a piece name"></label><div class="field-row"><label>Assigned talent<input name="person" list="people" maxlength="80" placeholder="Find or enter a name"></label><label>City or studio<datalist id="site-options"></datalist><input list="site-options" name="site" maxlength="80"></label></div><div class="field-row"><label>Category<input name="category" list="category-options" maxlength="50" required value="Jacket"><datalist id="category-options"></datalist></label><label>Size<datalist id="size-options"></datalist><input list="size-options" name="size" maxlength="30" placeholder="US 8, M, 32 × 30"></label></div><label>Subcategory<input name="subcategory" list="subtypes" maxlength="60" placeholder="Blazer, trench coat, cardigan…"><datalist id="subtypes"></datalist></label><label>Brand or collection<datalist id="brand-options"></datalist><input list="brand-options" name="brand" maxlength="50" placeholder="Enter a brand"></label><fieldset class="garment"><legend>Garment details</legend><div class="field-row"><label>Color name<input name="colorName" maxlength="100" placeholder="Navy, ivory, multicolor" list="colorName-options"></label><datalist id="colorName-options"></datalist><label>Preview swatch<input type="color" name="color" value="#374f6c"></label></div><label>Material or blend<input name="material" maxlength="100" placeholder="95% wool, 5% elastane" list="material-options"></label><datalist id="material-options"><option value="Cotton"></option><option value="Wool"></option><option value="Linen"></option><option value="Silk"></option><option value="Polyester"></option><option value="Cashmere"></option><option value="Leather"></option><option value="Viscose"></option><option value="Denim"></option><option value="Suede"></option><option value="Velvet"></option><option value="Rayon"></option></datalist><div class="field-row"><label>Pattern<input name="pattern" maxlength="100" placeholder="Pinstripe" list="pattern-options"></label><datalist id="pattern-options"><option value="Solid"></option><option value="Striped"></option><option value="Pinstripe"></option><option value="Plaid"></option><option value="Check"></option><option value="Floral"></option><option value="Polka dot"></option><option value="Houndstooth"></option><option value="Geometric"></option><option value="Animal print"></option><option value="Abstract"></option></datalist><label>Fit or silhouette<input name="fit" maxlength="100" placeholder="Tailored" list="fit-options"></label><datalist id="fit-options"><option value="Fitted"></option><option value="Slim"></option><option value="Straight"></option><option value="Tailored"></option><option value="Relaxed"></option><option value="Oversized"></option><option value="A-line"></option><option value="Wide leg"></option><option value="Cropped"></option></datalist></div><label>Description<textarea name="description" rows="2" placeholder="Neckline, sleeve length, lining, alterations or on-camera notes" maxlength="1500"></textarea></label></fieldset><div class="field-row"><label>Owned by<select name="owner"><option>Studio</option><option>Talent</option><option>Unconfirmed</option></select></label>
+<label>Kept at<select name="place"><option>In-house</option><option>Home</option><option>Office</option><option>Unconfirmed</option></select></label></div>
+
+<div class="field-row"><label>Inventory ID<input name="sku" maxlength="80"></label><label>Price (USD)<input name="price" type="number" min="0" step="0.01"></label></div>
+
+<p id="form-error" role="alert"></p><label>Photo (optional)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label><small>Use a photo under 1 MB. <span id="photo-mode">Backgrounds are removed automatically. Your original stays in your private workspace.</span></small><div class="item-submit"><button class="button primary" type="submit">Add piece</button><button class="button secondary" type="submit" id="another">Save &amp; add another</button></div></form></dialog><div id="toast" role="status"></div><script src="directory.js"></script><script src="browse.js"></script><script src="inventory.js"></script><script src="app.js"></script><dialog id="clean-dialog" aria-labelledby="clean-heading">
+<div class="dialog-heading"><h2 id="clean-heading">Cleanse photo</h2><button id="clean-close" class="text-button">Close ✕</button></div>
+<p id="clean-name"></p>
+<div class="comparison">
+<figure><figcaption>Original photo</figcaption><img id="clean-original" alt="Original garment"></figure>
+<figure><figcaption>Cutout · Inventory &amp; outfit board</figcaption><div class="checker"><div id="zoom-area"><canvas id="clean-preview" aria-label="Garment mask preview"></canvas><span id="brush-ring" hidden></span></div></div></figure>
+</div>
+<p id="clean-status" role="status"></p>
+<fieldset id="brush-tools" disabled>
+<div class="mask-bar"><select id="mask-source" aria-label="Cutout source"></select>
+<label>Zoom<input id="clean-zoom" type="range" min="1" max="5" step=".25" value="1"></label>
+<button id="clean-bg">Contrast</button></div>
+<div class="mask-bar"><label>Trim top<input id="trim-top" type="range" min="0" max="35" step=".25" value="0"></label>
+<label id="edge-label">Edge cutoff<input id="cutoff" type="range" min="5" max="94" value="50"></label></div>
+<div class="brush-row"><button data-mode="pan" aria-pressed="false">Pan</button><button data-mode="erase" aria-pressed="true">Erase</button><button data-mode="restore" aria-pressed="false">Restore</button>
+<label>Brush size<input type="range" id="brush-size" min="1" max="70" value="16"></label><button id="clean-undo">Undo</button><button id="clean-redo">Redo</button><button id="clean-reset">Reset</button></div>
+</fieldset>
+<div class="clean-commands"><button class="text-button" id="clean-revert">Remove cutout</button><button disabled class="button primary" id="clean-save">Save cutout</button></div>
+</dialog>
+<script src="cleanse.js"></script><script src="cloud.js"></script></body></html>

@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /catalog/{id} {
+      allow read: if request.auth != null;
+    }
+    match /workspaces/{uid} {
+      // Only Firebase administrators can assign a shared wardrobe claim.
+      function canUseWardrobe() {
+        return request.auth != null && (
+          request.auth.uid == uid ||
+          request.auth.token.get('wardrobeWorkspace', '') == uid
+        );
+      }
+      allow get: if canUseWardrobe();
+      allow create, update: if canUseWardrobe() && request.resource.data.keys().hasOnly(['mode','samplesImported'])
+        && request.resource.data.get('samplesImported',false) is bool
+        && (resource == null || !resource.data.get('samplesImported',false) || request.resource.data.get('samplesImported',false))
+        && request.resource.data.mode == 'demo';
+      match /{group}/{id} {
+        function directory() {
+          return group in ['talent','categories','subcategories','brands','colors','materials','patterns','fits','sizes','locations'];
+        }
+        allow read, delete: if canUseWardrobe() && directory();
+        allow create, update: if canUseWardrobe() && directory()
+          && request.resource.data.keys().hasOnly(['name','parentId','city','notes'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+          && (group != 'subcategories' || request.resource.data.parentId is string)
+          && (group == 'talent' || !('notes' in request.resource.data));
+      }
+      match /cutoutMasks/{id} {
+        allow get, delete: if canUseWardrobe();
+        allow create, update: if canUseWardrobe() && request.resource.data.keys().hasOnly(['bytes','path'])
+          && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 1000000
+          && request.resource.data.path == getAfter(/databases/$(database)/documents/workspaces/$(uid)/pieces/$(id)).data.cutoutPath;
+      }
+      match /editingSources/{id} {
+        allow get, delete: if canUseWardrobe();
+        allow create, update: if canUseWardrobe() && request.resource.data.keys().hasOnly(['bytes','type','path'])
+          && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 1000000
+          && request.resource.data.type in ['image/jpeg','image/png','image/webp']
+          && request.resource.data.path == getAfter(/databases/$(database)/documents/workspaces/$(uid)/pieces/$(id)).data.photoPath;
+      }
+      match /pieces/{id} {
+        allow read: if canUseWardrobe();
+        allow delete: if canUseWardrobe() && resource.data.deletedAt is int && resource.data.deletedAt > 0;
+        allow create, update: if canUseWardrobe() && id.matches('custom-[0-9]+|[jtbdsa][0-9]+')
+          && request.resource.data.id == id
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.color.matches('#[0-9A-Fa-f]{6}')
+          && !('photo' in request.resource.data);
+      }
+      match /looks/{id} {
+        allow read, delete: if canUseWardrobe();
+        allow create, update: if canUseWardrobe() && id.matches('look-[0-9]+')
+          && request.resource.data.id == id
+          && request.resource.data.pieces is list && request.resource.data.pieces.size() <= 6;
+      }
+    }
+    function member() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'nicobazzoni@gmail.com';
+    }
+    match /pieces/{id} {
+      allow read: if member();
+      allow create: if member() && id.matches('custom-[0-9]+')
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.color.matches('#[0-9A-Fa-f]{6}');
+    }
+    match /photos/{id} {
+      allow read: if member();
+      allow create: if member() && id.matches('custom-[0-9]+')
+        && request.resource.data.bytes is bytes && request.resource.data.bytes.size() <= 1000000
+        && request.resource.data.type in ['image/jpeg','image/png','image/webp'];
+    }
+    match /looks/{id} {
+      allow read, delete: if member();
+      allow create, update: if member() && id.matches('look-[0-9]+')
+        && request.resource.data.pieces is list && request.resource.data.pieces.size() <= 6;
+    }
+  }
+}
